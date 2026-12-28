@@ -1,0 +1,11 @@
+
+
+Combine the separate datasets each for
+* WIA10
+* PNRM
+* Choc v Cheese
+* filter for number of posts 1/1/2025 to current
+
+Run them first in WiM project, read into environment here in combine_datasets.R and output as dataset necessary for this project.
+
+Will need to make sure Discord names are consistent.

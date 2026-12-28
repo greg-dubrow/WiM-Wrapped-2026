@@ -1,0 +1,133 @@
+---
+title: "Your 2026 in Music"
+subtitle: "PRNM, WIA10, Choc 'n' Cheese"
+format:
+  revealjs:
+    theme: dark
+    slide-number: false
+    transition: fade
+    controls: true
+    progress: true
+    touch: true
+    navigation-mode: linear
+    center: true
+    embed-resources: true
+    scroll-view: false
+execute:
+  echo: false
+  warning: false
+  message: false
+params:
+  username: "Steve"
+  year: 2026
+---
+
+```{r}
+#| label: setup
+library(dplyr)
+library(glue)
+
+username <- params$username
+year <- params$year
+
+# REPLACE THIS SECTION with calculations from your data.
+# Use one row per user-album vote; distinct albums where necessary.
+# NA values intentionally render as "TBD", not invented results.
+metrics <- list(
+  prnm_albums_voted = NA_integer_,
+  prnm_pct_up = NA_real_,
+  prnm_pct_up_majority_up = NA_real_,
+  prnm_pct_down_majority_down = NA_real_,
+  prnm_pct_agreement = NA_real_,
+  prnm_submitted = NA_integer_,
+  prnm_submitted_voted = NA_integer_,
+  prnm_submission_votes = NA_integer_,
+  prnm_submission_pct_up = NA_real_,
+  wia10_albums_rated = NA_integer_,
+  wia10_mean_rating = NA_real_,
+  wia10_n_10 = NA_integer_,
+  wia10_n_9 = NA_integer_,
+  wia10_n_8 = NA_integer_,
+  wia10_community_mean = NA_real_,
+  wia10_submitted_album = NA_character_,
+  wia10_submitted_artist = NA_character_,
+  wia10_submission_votes = NA_integer_,
+  wia10_submission_mean = NA_real_,
+  wia10_submission_n_10 = NA_integer_,
+  wia10_submission_n_9 = NA_integer_,
+  wia10_submission_n_8 = NA_integer_
+)
+
+show_n <- function(x) if (length(x) == 0 || is.na(x)) "TBD" else format(x, big.mark = ",", trim = TRUE)
+show_pct <- function(x) if (length(x) == 0 || is.na(x)) "TBD" else paste0(round(x, 1), "%")
+show_avg <- function(x) if (length(x) == 0 || is.na(x)) "TBD" else format(round(x, 2), nsmall = 2)
+show_text <- function(x) if (length(x) == 0 || is.na(x)) "TBD" else x
+```
+
+## Hi, `r username`! 👋
+
+## Here is your `r year` in music 🎵
+
+## PRNM: You showed up!
+
+You voted on **`r show_n(metrics$prnm_albums_voted)` albums**.
+
+## Your verdict 👍 👎
+
+You gave a **👍 to `r show_pct(metrics$prnm_pct_up)`** of the albums you voted on.
+
+## Did the community agree?
+
+Of the albums you gave a 👍, **`r show_pct(metrics$prnm_pct_up_majority_up)`** also received a majority 👍.
+
+Of the albums you gave a 👎, **`r show_pct(metrics$prnm_pct_down_majority_down)`** also received a majority 👎.
+
+## In sync with PRNM 🤝
+
+You agreed with the community on **`r show_pct(metrics$prnm_pct_agreement)`** of your votes.
+
+## You also shared music 💿
+
+You submitted **`r show_n(metrics$prnm_submitted)` albums**.
+
+Of those, **`r show_n(metrics$prnm_submitted_voted)`** were voted on; **`r if (is.na(metrics$prnm_submitted) || is.na(metrics$prnm_submitted_voted)) 'TBD' else show_n(metrics$prnm_submitted - metrics$prnm_submitted_voted)`** were not.
+
+## How did your submissions do?
+
+Your submitted albums received **`r show_n(metrics$prnm_submission_votes)` votes** in total.
+
+**`r show_pct(metrics$prnm_submission_pct_up)`** were 👍 votes.
+
+## WIA10: Your ratings ⭐
+
+You rated **`r show_n(metrics$wia10_albums_rated)` albums**.
+
+Your average rating: **`r show_avg(metrics$wia10_mean_rating)` / 10**.
+
+## You handed out…
+
+- **10/10:** `r show_n(metrics$wia10_n_10)` times
+- **9/10:** `r show_n(metrics$wia10_n_9)` times
+- **8/10:** `r show_n(metrics$wia10_n_8)` times
+
+## How did your ratings compare?
+
+The overall community average for the albums you rated was **`r show_avg(metrics$wia10_community_mean)` / 10**.
+
+## Your WIA10 submission 🎶
+
+**`r show_text(metrics$wia10_submitted_album)`** by **`r show_text(metrics$wia10_submitted_artist)`**.
+
+## The community's verdict
+
+Your album received **`r show_n(metrics$wia10_submission_votes)` ratings**, with an average of **`r show_avg(metrics$wia10_submission_mean)` / 10**.
+
+It received:
+
+- **10/10:** `r show_n(metrics$wia10_submission_n_10)` ratings
+- **9/10:** `r show_n(metrics$wia10_submission_n_9)` ratings
+- **8/10:** `r show_n(metrics$wia10_submission_n_8)` ratings
+
+## Thanks for the music, `r username`! 🎉
+
+See you next year.
