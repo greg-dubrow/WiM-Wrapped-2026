@@ -1,6 +1,6 @@
 ---
-title: "Your 2026 in Music"
-subtitle: "PRNM, WIA10, Choc 'n' Cheese"
+title: "Your 2026 on the Wim Discord"
+subtitle: "PRNM, WIA10, Choc 'n' Cheese, and Community"
 format:
   revealjs:
     theme: dark
@@ -17,6 +17,7 @@ execute:
   echo: false
   warning: false
   message: false
+from: markdown+emoji
 params:
   username: "jesper"
   year: 2026
@@ -38,31 +39,63 @@ user_data <- wrapped_df |>
 stopifnot(nrow(user_data) == 1)
 
 show_n <- function(x) if (length(x) == 0 || is.na(x)) "TBD" else format(x, big.mark = ",", trim = TRUE)
+show_n_r <- function(x) if (length(x) == 0 || is.na(x)) "TBD" else format(round(x, 2), nsmall = 2)
 show_pct <- function(x) if (length(x) == 0 || is.na(x)) "TBD" else paste0((round(x, 1) *100), "%")
 show_avg <- function(x) if (length(x) == 0 || is.na(x)) "TBD" else format(round(x, 2), nsmall = 2)
 show_text <- function(x) if (length(x) == 0 || is.na(x)) "TBD" else x
 ```
 
-## Hi, `r username`! 👋
+## Hi, `r show_text(user_data$display_name)`! 👋
 
 ## Here is your `r year` in music 🎵
 
-## PRNM: You showed up!
+## Please New Release Me: <br> You showed up!
 
-You voted on **`r show_n(user_data$pnrm_votes_total)` albums**.
+- You voted on **`r show_n(user_data$pnrm_votes_total)` of the 52 PNRM albums in 2026**
 
-## Your verdict 👍 👎
+## Your PNRM verdicts 👍 👎
 
-You gave a **👍 to `r show_n(user_data$pnrm_votes_yes)`** of the albums you voted on.
+- You gave a **👍 to `r show_n(user_data$pnrm_votes_yes)`** of the albums you voted on
 
-That's a **👍 percentage of `r show_pct(user_data$pnrm_pct_yes_votes)`**
+- That's a **👍 percentage of `r show_pct(user_data$pnrm_pct_yes_votes)`**
 
-## You also shared music 💿
+## You also suggested new PNRMs 💿
 
-You submitted **`r show_n(user_data$prnm_selections)` albums**.
+- You submitted **`r show_n(user_data$pnrm_selections)` album(s)**
+- There were **`r show_n(user_data$pnrm_total_votes)`** total votes on your selection(s)
+- With **`r show_pct(user_data$pnrm_pct_yes)`** giving 👍
+- Your selections resulted in **`r show_n(user_data$pnrm_result_yes)`** 👍 and 
+**`r show_n(user_data$pnrm_result_no)`** 👎
 
-## WIA10: Your ratings ⭐
+## What is a 10: Your ratings ⭐
 
-## Thanks for the music, `r username`! 🎉
+This year in What is a 10, you:
 
-See you next year.
+- Submitted **`r show_n(user_data$wia10_total_reviews)`** reviews for the 24 WIA10 albums selected
+- Your average rating was **`r show_n_r(user_data$wia10_avg_score)`** 
+- You gave out **`r show_n(user_data$wia10_10)`** score(s) of 10
+
+## Your WIA10 submissions 🎶
+
+The WIA10 selection code had you submit **`r show_n(user_data$wia10_total_picks)`** for consideration by the WiM community.
+
+- **`r show_n(user_data$wia10_total_pick_reviews)`** people reviewed your album
+- The average score was **`r show_n(user_data$wia10_avg_pick_score)`**
+-  **`r show_n(user_data$wia10_pick_tens_total)`** scores of 10 were given
+
+## ...and another thing...
+
+This year you posted **`r show_n(user_data$prnm_selections)` times**.
+
+With those posts you gave us (mostly) funny jokes, some good GIF-work, and good emoji-work.
+
+You also offered:
+
+- Valuable recs for music, film, tv, books, and other culture
+- Parenting advice (even if you don't have kids :rofl:)
+- Kind and caring comfort to fellow WiMmers having a rough go
+
+## Thanks for being a cherished member of the WiM Discord community, `r show_text(user_data$display_name)`! 🎉
+
+<br>
+<h3><center>Onward to 2027!<center></h3>

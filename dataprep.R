@@ -29,6 +29,15 @@ wia10_raters <- readRDS("~/Data/r/WiM/data/wia10_raters_2026.rds") |>
   mutate(Discorder = str_to_lower(Discorder))
 glimpse(wia10_raters)
 
+wia10_scores_max <- wia10_raters |>
+  select(Discorder, rating, score_n) |>
+  filter(!is.na(rating)) |>
+  group_by(Discorder) |>
+  mutate(max_score = ifelse(score_n == max(score_n), 1, 0)) |>
+  ungroup() |>
+  distinct(Discorder, rating, .keep_all = TRUE) |>
+  filter(max_score == 1)
+
 wia10_scores_n <- wia10_raters |>
   select(Discorder, rating, score_n) |>
   filter(!is.na(rating)) |>
@@ -77,6 +86,7 @@ glimpse(wia10_data)
 ### pnrm ----
 
 # 52 selections
+pnrm_selections_all <- readRDS("~/Data/r/WiM/data/pnrm_selections_all.rds")
 
 pnrm_selections <- readRDS("~/Data/r/WiM/data/pnrm_selections_all.rds") |>
   filter(pnrm_year == 2026) |>
@@ -177,8 +187,52 @@ wrapped_df <- pnrm_data |>
         "josh", "lucy", "madi", "mark", "martin giles", "marya", "mat", "mbce493", "mentaljargon",
         "mr. meow-meow", "oscar", "paul", "rossi", "seph", "sephfromabove", "skwiggo", "smabby",
         "snappy", "steve", "streetspirit76", "syduck", "tiresias", "vaughanography")) |>
-  mutate(pnrm_pct_yes_votes_r = round(pnrm_pct_yes_votes, 2) * 100) |>
-  mutate(pnrm_pct_yes_votes_c = paste0(pnrm_pct_yes_votes_r, "%"))
+  mutate(display_name = case_when(
+    Discorder == 'adam m' ~ 'Adam',
+    Discorder == 'alexcornetto' ~ 'Alex',
+    Discorder == 'ben.collins' ~ 'Ben',
+    Discorder == 'bennybradd' ~ 'Benny',
+    Discorder == 'beth gripps' ~ 'Beth',
+    Discorder == 'councillor lawman' ~ 'Councillor Lawman',
+    Discorder == 'david' ~ 'David',
+    Discorder == 'elias' ~ 'Elias',
+    Discorder == 'fast tracker' ~ 'Nathan',
+    Discorder == 'flint' ~ 'Flint',
+    Discorder == 'fremchen' ~ 'Fremchen',
+    Discorder == 'grace' ~ 'Grace',
+    Discorder == 'greg_l' ~ 'Greg',
+    Discorder == 'grumphicks' ~ 'Grumphicks',
+    Discorder == 'hcd199' ~ 'hcd199',
+    Discorder == 'imitation' ~ 'Imitation/Luke…',
+    Discorder == 'inkwisitive' ~ 'Iinkwisitive',
+    Discorder == 'james' ~ 'James',
+    Discorder == 'jesper' ~ 'Jesper',
+    Discorder == 'jilly' ~ 'Jilly',
+    Discorder == 'john' ~ 'John',
+    Discorder == 'johnjutt37' ~ 'John',
+    Discorder == 'josh' ~ 'Josh',
+    Discorder == 'lucy' ~ 'Lucy',
+    Discorder == 'madi' ~ 'Madi',
+    Discorder == 'mark' ~ 'Mark',
+    Discorder == 'martin giles' ~ 'Martin',
+    Discorder == 'marya' ~ 'Marya',
+    Discorder == 'mat' ~ 'Mat',
+    Discorder == 'mbce493' ~ 'mbce493',
+    Discorder == 'mentaljargon' ~ 'MJ',
+    Discorder == 'mr. meow-meow' ~ 'mr. meow-meow',
+    Discorder == 'oscar' ~ 'Oscar',
+    Discorder == 'paul' ~ 'Paul',
+    Discorder == 'rossi' ~ 'Rossi',
+    Discorder == 'sephfromabove' ~ 'Seph',
+    Discorder == 'skwiggo' ~ 'Skwiggo',
+    Discorder == 'smabby' ~ 'Smabby',
+    Discorder == 'snappy' ~ 'Snappy',
+    Discorder == 'steve' ~ 'Steve',
+    Discorder == 'streetspirit76' ~ 'streetspirit76',
+    Discorder == 'syduck' ~ 'Syduck',
+    Discorder == 'tiresias' ~ 'Tiresias',
+    Discorder == 'vaughanography' ~ 'Vaughan/PG',
+    TRUE ~ Discorder))
 
 
 glimpse(wrapped_df)
@@ -201,3 +255,7 @@ source("scripts/render_reports.R")
 #   "josh", "lucy", "madi", "mark", "martin giles", "marya", "mat", "mbce493", "mentaljargon",
 #   "mr. meow-meow", "oscar", "paul", "rossi", "seph", "sephfromabove", "skwiggo", "smabby",
 #   "snappy", "steve", "streetspirit76", "syduck", "tiresias", "vaughanography")
+
+wrapped_df |>
+  select(Discorder) |>
+  write_csv("data/usernames.csv")
