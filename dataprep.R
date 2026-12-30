@@ -172,6 +172,15 @@ left_join(
 
 glimpse(cvc_data)
 
+## posts
+
+discord_posts <- readxl::read_excel("data/userdata.xlsx",
+  sheet = "discord_posts", na = "0") |>
+  mutate(posts =  replace_na_with(posts, 0))
+
+
+glimpse(discord_posts)
+
 ## final dataset
 
 wrapped_df <- pnrm_data |>
@@ -180,6 +189,7 @@ wrapped_df <- pnrm_data |>
   full_join(cvc_data) |>
   arrange(Discorder) |>
   mutate(across(pnrm_votes_total:cvc_runnerup, ~replace_na_with(.x, 0))) |>
+  full_join(discord_posts) |>
   filter(Discorder %in%
       c("adam m", "alexcornetto", "ben.collins", "bennybradd", "beth gripps", "councillor lawman",
         "david", "elias", "fast tracker", "flint", "fremchen", "grace", "greg_l", "grumphicks",
@@ -187,16 +197,24 @@ wrapped_df <- pnrm_data |>
         "josh", "lucy", "madi", "mark", "martin giles", "marya", "mat", "mbce493", "mentaljargon",
         "mr. meow-meow", "oscar", "paul", "rossi", "seph", "sephfromabove", "skwiggo", "smabby",
         "snappy", "steve", "streetspirit76", "syduck", "tiresias", "vaughanography")) |>
+  mutate(Discorder = case_when(
+    Discorder == 'adam m' ~ 'adam_m',
+    Discorder == 'beth gripps' ~ 'beth_gripps',
+    Discorder == 'councillor lawman' ~ 'councillor_lawman',
+    Discorder == 'fast tracker' ~ 'fast_tracker',
+    Discorder == 'martin_giles' ~ 'martin_giles',
+    Discorder == 'mr. meow-meow' ~ 'mr_meow_meow',
+    TRUE ~ Discorder)) |>
   mutate(display_name = case_when(
-    Discorder == 'adam m' ~ 'Adam',
+    Discorder == 'adam_m' ~ 'Adam',
     Discorder == 'alexcornetto' ~ 'Alex',
     Discorder == 'ben.collins' ~ 'Ben',
     Discorder == 'bennybradd' ~ 'Benny',
-    Discorder == 'beth gripps' ~ 'Beth',
-    Discorder == 'councillor lawman' ~ 'Councillor Lawman',
+    Discorder == 'beth_gripps' ~ 'Beth',
+    Discorder == 'councillor_lawman' ~ 'Councillor Lawman',
     Discorder == 'david' ~ 'David',
     Discorder == 'elias' ~ 'Elias',
-    Discorder == 'fast tracker' ~ 'Nathan',
+    Discorder == 'fast_tracker' ~ 'Nathan',
     Discorder == 'flint' ~ 'Flint',
     Discorder == 'fremchen' ~ 'Fremchen',
     Discorder == 'grace' ~ 'Grace',
@@ -214,12 +232,12 @@ wrapped_df <- pnrm_data |>
     Discorder == 'lucy' ~ 'Lucy',
     Discorder == 'madi' ~ 'Madi',
     Discorder == 'mark' ~ 'Mark',
-    Discorder == 'martin giles' ~ 'Martin',
+    Discorder == 'martin_giles' ~ 'Martin',
     Discorder == 'marya' ~ 'Marya',
     Discorder == 'mat' ~ 'Mat',
     Discorder == 'mbce493' ~ 'mbce493',
     Discorder == 'mentaljargon' ~ 'MJ',
-    Discorder == 'mr. meow-meow' ~ 'mr. meow-meow',
+    Discorder == 'mr_meow_meow' ~ 'mr. meow-meow',
     Discorder == 'oscar' ~ 'Oscar',
     Discorder == 'paul' ~ 'Paul',
     Discorder == 'rossi' ~ 'Rossi',
