@@ -1,0 +1,203 @@
+# combines PNRM, WIA10, and CVC datasets for wrapped dataset to use
+
+# prnm_albums_voted = NA_integer_,
+# prnm_pct_up = NA_real_,
+# prnm_pct_up_majority_up = NA_real_,
+# prnm_pct_down_majority_down = NA_real_,
+# prnm_pct_agreement = NA_real_,
+# prnm_submitted = NA_integer_,
+# prnm_submitted_voted = NA_integer_,
+# prnm_submission_votes = NA_integer_,
+# prnm_submission_pct_up = NA_real_,
+
+
+library(tidyverse)
+library(tidylog)
+library(janitor)
+library(naniar)
+library(scales)
+#library(googlesheets4)
+
+### WIA10 ----
+ # 24 wia10 albums in 2026
+
+# selection stats
+wia10_selections <- readRDS("~/Data/r/WiM/data/wia10_picks_by_discorder.rds")
+glimpse(wia10_selections)
+
+wia10_raters <- readRDS("~/Data/r/WiM/data/wia10_raters_2026.rds") |>
+  mutate(Discorder = str_to_lower(Discorder))
+glimpse(wia10_raters)
+
+wia10_scores_n <- wia10_raters |>
+  select(Discorder, rating, score_n) |>
+  filter(!is.na(rating)) |>
+  distinct(Discorder, rating, .keep_all = TRUE) |>
+  pivot_wider(
+    names_from = rating,
+    values_from = score_n,
+    names_prefix = "wia10_",
+    names_sort = TRUE,
+    values_fill = 0)
+
+glimpse(wia10_scores_n)
+
+wia10_scores_pct <- wia10_raters |>
+  select(Discorder, rating, pct_rating) |>
+  filter(!is.na(rating)) |>
+  distinct(Discorder, rating, .keep_all = TRUE) |>
+  pivot_wider(
+    names_from = rating,
+    values_from = pct_rating,
+    names_prefix = "wia10_pct_",
+    names_sort = TRUE,
+    values_fill = 0)
+
+glimpse(wia10_scores_pct)
+
+wia10_data <- wia10_raters |>
+  select(Discorder, wia10_total_reviews = total_reviews,
+    wia10_avg_score = avg_score) |>
+  distinct(Discorder, .keep_all = TRUE) |>
+  left_join(wia10_scores_n) |>
+  left_join(wia10_scores_pct) |>
+  full_join(wia10_selections) |>
+  as_tibble() |>
+  mutate(Discorder = str_trim(Discorder)) |>
+  mutate(Discorder = case_when(
+    Discorder == "eliasnohra" ~ "elias",
+    Discorder == "lawman" ~ "councillor lawman",
+    Discorder == "chrisfletch" ~ "chris fletch",
+    TRUE ~ Discorder)) |>
+  arrange(Discorder)
+
+
+glimpse(wia10_data)
+
+### pnrm ----
+
+# 52 selections
+
+pnrm_selections <- readRDS("~/Data/r/WiM/data/pnrm_selections_all.rds") |>
+  filter(pnrm_year == 2026) |>
+  select(pnrm_number:result) |>
+  group_by(user) |>
+  mutate(pnrm_selections = n()) |>
+  mutate(pnrm_total_yes = sum(yes)) |>
+  mutate(pnrm_total_votes = sum(total_yn)) |>
+  mutate(pnrm_pct_yes = pnrm_total_yes / pnrm_total_votes) |>
+  mutate(pnrm_win_pct_avg = mean(win_pct)) |>
+  mutate(
+    pnrm_result_yes = sum(result == "Yes"),
+    pnrm_result_no = sum(result == "No")
+  ) |>
+  ungroup() |>
+  select(Discorder = selected_by, pnrm_selections, pnrm_result_yes, pnrm_result_no,
+    pnrm_total_votes, pnrm_total_yes, pnrm_pct_yes, pnrm_win_pct_avg) |>
+  mutate(Discorder = str_to_lower(Discorder)) |>
+  distinct(Discorder, .keep_all = TRUE)
+
+glimpse(pnrm_selections)
+
+pnrm_votes <-  readRDS("~/Data/r/WiM/data/pnrm_votes_all.rds") |>
+  filter(pnrm_week > 104) |>
+  select(Discorder = voter, pnrm_week, vote) |>
+  group_by(Discorder) |>
+  summarise(
+    pnrm_votes_yes = sum(vote == "Y"),
+    pnrm_votes_no = sum(vote == "N"),
+    pnrm_votes_null = sum(vote == "NULL")) |>
+  ungroup() |>
+  mutate(pnrm_votes_total = pnrm_votes_yes + pnrm_votes_no) |>
+  mutate(pnrm_pct_yes_votes = pnrm_votes_yes / pnrm_votes_total) |>
+  mutate(pnrm_pct_voted = pnrm_votes_total / 52) |>
+  mutate(Discorder = str_to_lower(Discorder)) |>
+  select(Discorder, pnrm_votes_total, pnrm_pct_voted,
+    pnrm_votes_yes, pnrm_votes_no, pnrm_pct_yes_votes) |>
+  filter_out(Discorder == "grave")
+
+glimpse(pnrm_votes)
+
+pnrm_data <- pnrm_votes |>
+  full_join(pnrm_selections) |>
+  mutate(across(pnrm_votes_total:pnrm_win_pct_avg, ~replace_na_with(.x, 0))) |>
+  mutate(Discorder = str_trim(Discorder)) |>
+  mutate(Discorder = case_when(
+    Discorder == "eliasnohra" ~ "elias",
+    Discorder == "imitation of stipe" ~ "imitation",
+    Discorder == "streetspirit" ~ "streetspirit76",
+    TRUE ~Discorder)) |>
+  arrange(Discorder)
+
+glimpse(pnrm_data)
+
+### cvc ----
+
+cvc_1 <-  readRDS("~/Data/r/WiM/data/cvc_2026.rds")
+
+glimpse(cvc_1)
+
+cvc_1 |>
+  count(finalists)
+
+cvc_data <- cvc_1 |>
+  select(Discorder = picker) |>
+  mutate(Discorder = str_trim(Discorder)) |>
+  group_by(Discorder) |>
+  mutate(cvc_songs_submitted = n()) |>
+  ungroup() |>
+left_join(
+  cvc_1 |>
+    select(Discorder = picker, finalists) |>
+    mutate(finalists = replace_na_with(finalists, "")) |>
+    group_by(Discorder) |>
+    summarise(
+      cvc_winner = sum(finalists == "Winner"),
+      cvc_runnerup = sum(finalists == "Runner Up") ) |>
+    ungrosup()) |>
+  distinct(Discorder, .keep_all = TRUE) |>
+  arrange(Discorder) |>
+  mutate(Discorder = ifelse(
+    Discorder == "seph", "sephfromabove", Discorder))
+
+glimpse(cvc_data)
+
+## final dataset
+
+wrapped_df <- pnrm_data |>
+  mutate(Discorder = str_trim(Discorder)) |>
+  full_join(wia10_data) |>
+  full_join(cvc_data) |>
+  arrange(Discorder) |>
+  mutate(across(pnrm_votes_total:cvc_runnerup, ~replace_na_with(.x, 0))) |>
+  filter(Discorder %in%
+      c("adam m", "alexcornetto", "ben.collins", "bennybradd", "beth gripps", "councillor lawman",
+        "david", "elias", "fast tracker", "flint", "fremchen", "grace", "greg_l", "grumphicks",
+        "hcd199", "imitation", "inkwisitive", "james", "jesper", "jilly", "john", "johnjutt37",
+        "josh", "lucy", "madi", "mark", "martin giles", "marya", "mat", "mbce493", "mentaljargon",
+        "mr. meow-meow", "oscar", "paul", "rossi", "seph", "sephfromabove", "skwiggo", "smabby",
+        "snappy", "steve", "streetspirit76", "syduck", "tiresias", "vaughanography")) |>
+  mutate(pnrm_pct_yes_votes_r = round(pnrm_pct_yes_votes, 2) * 100) |>
+  mutate(pnrm_pct_yes_votes_c = paste0(pnrm_pct_yes_votes_r, "%"))
+
+
+glimpse(wrapped_df)
+names(wrapped_df)
+
+saveRDS(wrapped_df, "data/wrapped_df.rds")
+
+wrapped_df_test <- wrapped_df |>
+  filter(Discorder %in% c("jesper", "marya", "greg_l"))
+
+glimpse(wrapped_df_test)
+
+saveRDS(wrapped_df_test, "data/wrapped_df_test.rds")
+
+source("scripts/render_reports.R")
+
+# c("adam m", "alexcornetto", "ben.collins", "bennybradd", "beth gripps", "councillor lawman",
+#   "david", "elias", "fast tracker", "flint", "fremchen", "grace", "greg_l", "grumphicks",
+#   "hcd199", "imitation", "inkwisitive", "james", "jesper", "jilly", "john", "johnjutt37",
+#   "josh", "lucy", "madi", "mark", "martin giles", "marya", "mat", "mbce493", "mentaljargon",
+#   "mr. meow-meow", "oscar", "paul", "rossi", "seph", "sephfromabove", "skwiggo", "smabby",
+#   "snappy", "steve", "streetspirit76", "syduck", "tiresias", "vaughanography")
