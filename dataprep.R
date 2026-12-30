@@ -172,17 +172,14 @@ left_join(
 
 glimpse(cvc_data)
 
-## posts
-
+## number of discord posts
 discord_posts <- readxl::read_excel("data/userdata.xlsx",
   sheet = "discord_posts", na = "0") |>
   mutate(posts =  replace_na_with(posts, 0))
 
-
 glimpse(discord_posts)
 
 ## final dataset
-
 wrapped_df <- pnrm_data |>
   mutate(Discorder = str_trim(Discorder)) |>
   full_join(wia10_data) |>
@@ -190,6 +187,7 @@ wrapped_df <- pnrm_data |>
   arrange(Discorder) |>
   mutate(across(pnrm_votes_total:cvc_runnerup, ~replace_na_with(.x, 0))) |>
   full_join(discord_posts) |>
+  # filter to users with activity
   filter(Discorder %in%
       c("adam m", "alexcornetto", "ben.collins", "bennybradd", "beth gripps", "councillor lawman",
         "david", "elias", "fast tracker", "flint", "fremchen", "grace", "greg_l", "grumphicks",
@@ -197,6 +195,7 @@ wrapped_df <- pnrm_data |>
         "josh", "lucy", "madi", "mark", "martin giles", "marya", "mat", "mbce493", "mentaljargon",
         "mr. meow-meow", "oscar", "paul", "rossi", "seph", "sephfromabove", "skwiggo", "smabby",
         "snappy", "steve", "streetspirit76", "syduck", "tiresias", "vaughanography")) |>
+  # get rid of spaces in usernames for URL stability
   mutate(Discorder = case_when(
     Discorder == 'adam m' ~ 'adam_m',
     Discorder == 'beth gripps' ~ 'beth_gripps',
@@ -205,6 +204,7 @@ wrapped_df <- pnrm_data |>
     Discorder == 'martin_giles' ~ 'martin_giles',
     Discorder == 'mr. meow-meow' ~ 'mr_meow_meow',
     TRUE ~ Discorder)) |>
+  # display names in wrapped html
   mutate(display_name = case_when(
     Discorder == 'adam_m' ~ 'Adam',
     Discorder == 'alexcornetto' ~ 'Alex',
@@ -252,12 +252,12 @@ wrapped_df <- pnrm_data |>
     Discorder == 'vaughanography' ~ 'Vaughan/PG',
     TRUE ~ Discorder))
 
-
 glimpse(wrapped_df)
 names(wrapped_df)
 
 saveRDS(wrapped_df, "data/wrapped_df.rds")
 
+# test df for prototyping
 wrapped_df_test <- wrapped_df |>
   filter(Discorder %in% c("jesper", "marya", "greg_l"))
 
