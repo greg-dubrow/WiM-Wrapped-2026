@@ -173,9 +173,16 @@ left_join(
 glimpse(cvc_data)
 
 ## number of discord posts
+ # imitation first day with new account was october 17, day 290
+ # so 365-290 = post days, extrapolate from there for full year
 discord_posts <- readxl::read_excel("data/userdata.xlsx",
   sheet = "discord_posts", na = "0") |>
-  mutate(posts =  replace_na_with(posts, 0))
+  mutate(posts =  replace_na_with(posts, 0)) |>
+  mutate(posts_per_day = posts / 365) |>
+  mutate(posts_per_day = ifelse(
+    Discorder == "imitation", posts / 76, posts_per_day)) |>
+  mutate(posts = ifelse(
+    Discorder == "imitation", round(posts_per_day * 365, 0), posts))
 
 glimpse(discord_posts)
 
@@ -201,7 +208,7 @@ wrapped_df <- pnrm_data |>
     Discorder == 'beth gripps' ~ 'beth_gripps',
     Discorder == 'councillor lawman' ~ 'councillor_lawman',
     Discorder == 'fast tracker' ~ 'fast_tracker',
-    Discorder == 'martin_giles' ~ 'martin_giles',
+    Discorder == 'martin giles' ~ 'martin_giles',
     Discorder == 'mr. meow-meow' ~ 'mr_meow_meow',
     TRUE ~ Discorder)) |>
   # display names in wrapped html

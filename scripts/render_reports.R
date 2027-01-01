@@ -3,7 +3,16 @@
 library(purrr)
 
 # Test users
-users <- c("jesper", "marya", "greg_l")
+#users <- c("jesper", "imitation", "greg_l")
+
+# all users
+users <- c("adam_m", "alexcornetto", "ben.collins", "bennybradd", "beth_gripps", "councillor_lawman",
+  "david", "elias", "fast_tracker", "flint", "fremchen", "grace", "greg_l", "grumphicks",
+  "hcd199", "imitation", "inkwisitive", "james", "jesper", "jilly", "john", "johnjutt37",
+  "josh", "lucy", "madi", "mark", "martin_giles", "marya", "mat", "mbce493", "mentaljargon",
+  "mr_meow_meow", "oscar", "paul", "rossi", "sephfromabove", "skwiggo", "smabby",
+  "snappy", "steve", "streetspirit76", "syduck", "tiresias", "vaughanography")
+
 
 # Output directory
 output_dir <- "docs"

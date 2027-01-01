@@ -28,7 +28,7 @@ params:
 library(dplyr)
 library(glue)
 
-wrapped_df <- readRDS("data/wrapped_df_test.rds")
+wrapped_df <- readRDS("data/wrapped_df.rds")
 
 username <- params$username
 year <- params$year
@@ -40,6 +40,7 @@ stopifnot(nrow(user_data) == 1)
 
 show_n <- function(x) if (length(x) == 0 || is.na(x)) "TBD" else format(x, big.mark = ",", trim = TRUE)
 show_n_r <- function(x) if (length(x) == 0 || is.na(x)) "TBD" else format(round(x, 2), nsmall = 2)
+show_n_r2 <- function(x) if (length(x) == 0 || is.na(x)) "TBD" else format(round(x, 0), nsmall = 0)
 show_pct <- function(x) if (length(x) == 0 || is.na(x)) "TBD" else paste0((round(x, 1) *100), "%")
 show_avg <- function(x) if (length(x) == 0 || is.na(x)) "TBD" else format(round(x, 2), nsmall = 2)
 show_text <- function(x) if (length(x) == 0 || is.na(x)) "TBD" else x
@@ -49,7 +50,7 @@ show_text <- function(x) if (length(x) == 0 || is.na(x)) "TBD" else x
 
 ## Here is your `r year` in music  :musical_keyboard: 🎵 💿  :musical_keyboard: 
 
-## Please New Release Me: <br> You showed up!
+## Please New Release Me:
 
 - You voted on **`r show_n(user_data$pnrm_votes_total)` of the 52 PNRM albums in 2026**
 
@@ -77,10 +78,10 @@ This year in What is a 10, you:
 
 ## Your WIA10 submissions 💿 
 
-The WIA10 selection code had you submit **`r show_n(user_data$wia10_total_picks)`** for consideration by the WiM community.
+The WIA10 selection code had you submit **`r show_n(user_data$wia10_total_picks)`** album(s) for consideration by the WiM community.
 
 - **`r show_n(user_data$wia10_total_pick_reviews)`** people reviewed your album
-- The average score was **`r show_n(user_data$wia10_avg_pick_score)`**
+- The average score was **`r show_n_r(user_data$wia10_avg_pick_score)`**
 -  **`r show_n(user_data$wia10_pick_tens_total)`** scores of 10 were given
 
 ## Chocolate v Cheese 
@@ -92,19 +93,19 @@ For the 11 rounds of :chocolate_bar: v :cheese: this year....
 
 ## ...and another thing...
 
-This year you posted **`r show_n(user_data$posts)` times**.
+This year you posted a total of **`r show_n(user_data$posts)` times**, on average  **`r show_n_r2(user_data$posts_per_day)` posts per day**.
 
-In those posts you gave us (mostly) funny jokes, some good GIF-work, and good emoji-work.
+In those posts you gave us (mostly) funny jokes, plenty of humorous & apt GIFs, and good emoji-work.
 
 You also offered:
 
 - Valuable recs for music, film, tv, books, and other culture
-- Parenting advice (even if you don't have kids :rofl:)
 - Some cute animal pics :cat: :dog: :cow:
-- Kind and caring comfort to fellow WiMmers having a rough go
+- Kind comfort to fellow WiMmers having a rough go :people_hugging:
+- Parenting advice (even if you don't have kids :rofl:)
 - And much, much more!
 
-## Thanks for being a cherished member of the WiM Discord community, `r show_text(user_data$display_name)`!
+## Thanks, `r show_text(user_data$display_name)`, for being a cherished member of the WiM Discord, and for helping to make it one of the most vibrant, fun, and welcoming online music communities.
 
 <br>
 <center>:musical_keyboard: 🎉  :musical_keyboard:   🎉 :musical_keyboard: </center>
